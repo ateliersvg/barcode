@@ -1,3 +1,7 @@
+---
+metaTitle: 'SVG EAN-8 in PHP'
+---
+
 # EAN-8
 
 | Kind | Charset | Capacity | URL | Phone |

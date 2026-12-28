@@ -1,3 +1,7 @@
+---
+metaTitle: 'SVG Code 39 in PHP'
+---
+
 # Code 39
 
 | Kind | Charset | Capacity | URL | Phone |

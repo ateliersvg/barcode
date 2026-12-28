@@ -1,3 +1,7 @@
+---
+metaTitle: 'SVG Data Matrix in PHP'
+---
+
 # Data Matrix
 
 | Kind | Charset | Capacity | URL | Phone |

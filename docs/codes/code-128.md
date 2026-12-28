@@ -1,3 +1,7 @@
+---
+metaTitle: 'SVG Code 128 in PHP'
+---
+
 # Code 128
 
 | Kind | Charset | Capacity | URL | Phone |

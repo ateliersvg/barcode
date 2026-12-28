@@ -1,3 +1,7 @@
+---
+metaTitle: 'SVG UPC-A in PHP'
+---
+
 # UPC-A
 
 | Kind | Charset | Capacity | URL | Phone |
