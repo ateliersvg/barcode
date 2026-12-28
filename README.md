@@ -1,9 +1,8 @@
 <h1 align="center">
-  <img src=".github/atelier-barcode.svg"
-       alt="Atelier Barcode">
+  <img src=".github/atelier-barcode.svg" alt="Atelier Barcode">
 </h1>
 
-<p align="center">QR codes, matrix codes, and barcodes as SVG, in pure PHP.</p>
+<p align="center">Generate SVG barcodes and QR codes in pure PHP.</p>
 
 <p align="center">
   <img alt="PHP Version" src="https://img.shields.io/badge/PHP-8.3%2B-5a8dee?labelColor=14141c">
@@ -11,15 +10,15 @@
   <img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/ateliersvg/barcode/CI.yml?branch=main&label=Tests&labelColor=14141c&color=5a8dee">
   <img alt="PHPUnit" src="https://img.shields.io/badge/PHPUnit-12%20%7C%2013-5a8dee?labelColor=14141c">
   <img alt="PHPStan" src="https://img.shields.io/badge/PHPStan-max-5a8dee?labelColor=14141c">
-  <img alt="License" src="https://img.shields.io/github/license/ateliersvg/barcode?label=License&labelColor=14141c&color=5a8dee">
+  <img alt="License" src="https://img.shields.io/badge/License-MIT-5a8dee?labelColor=14141c">
 </p>
 
-Fifteen symbologies, from QR Code and Data Matrix to EAN, UPC, ISBN, GS1, Code 39, Code 93,
-Code 128, ITF and Codabar. Each one is a fluent builder whose `render()` returns a string of
-SVG markup.
-
 ```php
-echo QrCode::create('https://ateliersvg.com')->size(240)->render();
+use Atelier\Barcode\QrCode;
+
+echo QrCode::create('https://ateliersvg.com')
+    ->size(240)
+    ->render();
 ```
 
 <p align="center">
@@ -30,12 +29,8 @@ echo QrCode::create('https://ateliersvg.com')->size(240)->render();
   <img src="docs/images/data-matrix.svg" width="100" alt="A Data Matrix symbol">
 </p>
 
-No required extensions, no image library, no runtime dependencies. The output drops into an
-`<img>`, a `background-image`, an inline `<svg>`, a PDF, or an email. Every symbology is verified
-module by module by an extensive test suite.
-
-**[Symbologies](#every-symbology) · [Styling](#styling-and-size) · [PNG and GIF](#png-and-gif) ·
-[Raw geometry](#raw-geometry) · [Errors](#error-handling) · [Documentation](#documentation)**
+**[Barcode types](#barcode-types) · [Styling](#styling) · [PNG and GIF](#png-and-gif) ·
+[Modules](#modules) · [Documentation](#documentation)**
 
 ## Installation
 
@@ -43,37 +38,15 @@ module by module by an extensive test suite.
 composer require atelier/barcode
 ```
 
-Requires PHP 8.3 or later. `ext-gd` is needed only for PNG output.
+Requires PHP 8.3 or later.
 
-## Quick start
+For **PNG** output, install `ext-gd`.
 
-```php
-use Atelier\Barcode\Ecc;
-use Atelier\Barcode\QrCode;
+## Barcode types
 
-$svg = QrCode::create('https://ateliersvg.com')
-    ->ecc(Ecc::Medium)
-    ->size(240)
-    ->margin(4)
-    ->render();
+Use QR Code for URLs, EAN-13 for retail products and Code 128 for inventory labels.
 
-file_put_contents('qr.svg', $svg);
-```
-
-A linear barcode is the same shape of call:
-
-```php
-use Atelier\Barcode\Code128;
-
-echo Code128::create('ATELIER-2026')->render();
-```
-
-Every builder is created with `::create()`, configured by chaining, and finished with
-`render()`. See [Getting started](docs/getting-started.md).
-
-## Every symbology
-
-| Symbology | Preview | Kind | Input |
+| Type | Preview | Format | Input |
 |-----------|:-------:|------|-------|
 | [QR Code](docs/codes/qr-code.md) | <img src="docs/images/qr-code.svg" width="70" alt="QR Code example"> | 2D matrix | numeric, alphanumeric, or byte data |
 | [Data Matrix](docs/codes/data-matrix.md) | <img src="docs/images/data-matrix.svg" width="70" alt="Data Matrix example"> | 2D matrix | extended ASCII, up to 44 chars |
@@ -91,15 +64,16 @@ Every builder is created with `::create()`, configured by chaining, and finished
 | [Interleaved 2 of 5](docs/codes/interleaved-2-of-5.md) | <img src="docs/images/interleaved-2-of-5.svg" width="100" alt="Interleaved 2 of 5 example"> | 1D linear | even-length digits |
 | [Codabar](docs/codes/codabar.md) | <img src="docs/images/codabar.svg" width="100" alt="Codabar example"> | 1D linear | digits, `- $ : / . +`, guards `A-D` |
 
-Each page carries that symbology's options, defaults, bounds, and the exceptions it throws.
+## Rendering
 
-## Styling and size
+### Styling
 
-Every builder shares `margin()`, `foreground()`, `background()`, and a size call: `size()` for
-matrix codes, `scale()` and `height()` for linear ones.
+Set the colors and margin on any code. Use `size()` for matrix codes or `scale()` and `height()` for linear codes.
 
 ```php
-Ean13::create('4006381333931')
+use Atelier\Barcode\Ean13;
+
+echo Ean13::create('4006381333931')
     ->scale(3)
     ->height(80)
     ->foreground('#14141c')
@@ -107,89 +81,66 @@ Ean13::create('4006381333931')
     ->render();
 ```
 
-Symbology-specific settings sit alongside them: error correction for QR, a Mod 43 checksum for
-Code 39, bearer bars for ITF-14, explicit guards for Codabar. See [Options](docs/options.md).
+You can also set QR error correction, add a Mod 43 checksum to Code 39 or draw
+bearer bars on ITF-14. See [Options](docs/options.md).
 
-## PNG and GIF
+### PNG and GIF
 
-SVG is the default output. When a bitmap is what the consumer needs, a raster renderer takes the
-same geometry the builder already computed.
+Both bitmap renderers take a two-dimensional grid of booleans. Pass the result of `matrix()`
+from QR Code, Data Matrix or GS1 DataMatrix. A linear code's `modules()` returns a single row,
+which you would need to expand into a grid first.
 
 ```php
+use Atelier\Barcode\QrCode;
+use Atelier\Barcode\Renderer\GifRenderer;
 use Atelier\Barcode\Renderer\PngRenderer;
 
-$png = PngRenderer::render(
-    matrix: QrCode::create('https://ateliersvg.com')->matrix(),
-    moduleSize: 6,
-    margin: 4,
-);
+$matrix = QrCode::create('https://ateliersvg.com')
+    ->matrix();
+$gif = GifRenderer::render($matrix, moduleSize: 6, margin: 4);
+$png = PngRenderer::render($matrix, moduleSize: 6, margin: 4); // requires ext-gd
 ```
 
-`PngRenderer` requires `ext-gd`. `GifRenderer` has the same signature and needs nothing at all,
-assembling the file byte by byte in PHP. See [Renderers](docs/renderers.md).
+The GIF encoder runs entirely in PHP. Both renderers limit output to 40 million pixels, including margins.
+Each side can measure up to 20,000 pixels for PNG or 65,535 for GIF.
+See [Renderers](docs/renderers.md).
 
-## Raw geometry
+## Modules
 
-A builder can return its geometry instead of markup, for composing into a larger document or
-rendering with something else entirely. `QrCode` and `DataMatrix` expose `matrix()`, linear
-symbologies expose `modules()`.
+For custom drawing, read one boolean per module. A `true` value marks a foreground square
+in a matrix or a foreground strip in a linear code.
 
 ```php
-$grid = QrCode::create('hello')->matrix();   // array of rows of booleans
-$bars = Code128::create('hello')->modules(); // bar and space widths
+use Atelier\Barcode\Code128;
+use Atelier\Barcode\QrCode;
+
+$grid = QrCode::create('hello')
+    ->matrix();  // list<list<bool>>, indexed by row then column
+$bars = Code128::create('hello')
+    ->modules(); // list<bool>, from left to right
 ```
-
-## Error handling
-
-Every exception implements `Atelier\Barcode\Exception\CodeExceptionInterface`, so one catch
-covers the package.
-
-```php
-use Atelier\Barcode\Exception\CodeExceptionInterface;
-
-try {
-    echo QrCode::create($payload)->render();
-} catch (CodeExceptionInterface $e) {
-    // Invalid input, unsupported characters, a missing optional extension,
-    // an invalid colour, or output dimensions beyond the safety limits.
-}
-```
-
-The concrete types are `InvalidCodeException`, `InvalidColorException`, and
-`MissingExtensionException`.
 
 ## Documentation
 
-- [Installation](docs/installation.md): requirements, and verifying the install.
-- [Getting started](docs/getting-started.md): the first symbol, and what to do when it throws.
-- [Every symbology](docs/codes/overview.md): compare the fifteen and pick one.
-- [Options](docs/options.md): every setting, its default, and its bounds.
-- [Renderers](docs/renderers.md): SVG, PNG, and GIF.
+- [Generate your first code](docs/getting-started.md)
+- [Compare barcode types](docs/codes/overview.md)
+- [Configure sizes, margins and colors](docs/options.md)
+- [Export SVG, PNG or GIF](docs/renderers.md)
 
-The full documentation is published at [ateliersvg.com/barcode](https://ateliersvg.com/barcode/).
+[Full documentation](https://ateliersvg.com/barcode/)
 
 ## Contributing
 
-Contributions are welcome. Visit the [project on GitHub](https://github.com/ateliersvg/barcode)
-to [report a bug](https://github.com/ateliersvg/barcode/issues/new),
-[suggest a feature](https://github.com/ateliersvg/barcode/issues/new), or
-[open a pull request](https://github.com/ateliersvg/barcode/pulls).
+[Report a bug or suggest a feature](https://github.com/ateliersvg/barcode/issues/new)
+or [open a pull request](https://github.com/ateliersvg/barcode/pulls).
 
-Before submitting code, run:
+Run the checks before submitting a change.
 
 ```bash
-composer qa   # PHP-CS-Fixer, PHPStan at level max, and PHPUnit
+composer qa
 ```
 
-Changes to public behaviour need a test and a documentation update.
-
-## Support
-
-Bug reports, security disclosures, and contribution guidelines are collected at
-[ateliersvg.com/support](https://ateliersvg.com/support/).
-
-Sharing the package or [starring it on GitHub](https://github.com/ateliersvg/barcode) helps more
-than you would think.
+Please add tests for your changes and update the documentation where needed.
 
 ## License
 

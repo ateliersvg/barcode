@@ -1,3 +1,7 @@
+---
+metaTitle: 'SVG Code 93 in PHP'
+---
+
 # Code 93
 
 | Kind | Charset | Capacity | URL | Phone |

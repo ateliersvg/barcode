@@ -1,3 +1,7 @@
+---
+metaTitle: 'SVG QR code in PHP'
+---
+
 # QR Code
 
 | Kind | Charset | Capacity | URL | Phone |

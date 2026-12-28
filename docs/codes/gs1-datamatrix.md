@@ -1,3 +1,7 @@
+---
+metaTitle: 'SVG GS1 DataMatrix in PHP'
+---
+
 # GS1 DataMatrix
 
 | Kind | Charset | Capacity | URL | Phone |

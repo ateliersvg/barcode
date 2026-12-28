@@ -1,3 +1,7 @@
+---
+metaTitle: 'SVG Codabar in PHP'
+---
+
 # Codabar
 
 | Kind | Charset | Capacity | URL | Phone |
